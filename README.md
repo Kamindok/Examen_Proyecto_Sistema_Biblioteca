@@ -10,7 +10,7 @@ Proyecto correspondiente a la **Evaluación Final Transversal (EFT)** de la asig
 
 ## Descripción del Caso de Negocio
 
-**Biblioteca Comunitaria "Biblio DB" administra el catálogo de materiales bibliográficos y su asignación a socios registrados. Debido a que el registro previo se realizaba de forma manual, existían problemas de códigos duplicados, pérdida de trazabilidad sobre el estado de los ejemplares y errores al calcular garantías o valores de reposición según el tipo de material.
+Biblioteca Comunitaria "Biblio DB" administra el catálogo de materiales bibliográficos y su asignación a socios registrados. Debido a que el registro previo se realizaba de forma manual, existían problemas de códigos duplicados, pérdida de trazabilidad sobre el estado de los ejemplares y errores al calcular garantías o valores de reposición según el tipo de material.
 
 La solución centraliza el inventario bibliográfico y el registro de socios en una base de datos relacional **MySQL**, permitiendo realizar operaciones CRUD completas, búsquedas dinámicas en tiempo real y control estricto de reglas de negocio.
 
