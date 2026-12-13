@@ -15,16 +15,21 @@ public class MiembroMySQLDAO implements MiembroDAO {
 
     @Override
     public void agregar(Miembro miembro) throws PersistenciaException {
-        String sql = "INSERT INTO miembro (rut, nombre_completo, telefono, email) VALUES (?, ?, ?, ?)";
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = """
+                INSERT INTO miembro (
+                    rut, nombre_completo, telefono, email
+                ) VALUES (?, ?, ?, ?)
+                """;
 
-            ps.setString(1, miembro.getRut());
-            ps.setString(2, miembro.getNombreCompleto());
-            ps.setString(3, miembro.getTelefono());
-            ps.setString(4, miembro.getEmail());
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            ps.executeUpdate();
+            sentencia.setString(1, miembro.getRut());
+            sentencia.setString(2, miembro.getNombreCompleto());
+            sentencia.setString(3, miembro.getTelefono());
+            sentencia.setString(4, miembro.getEmail());
+
+            sentencia.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenciaException("Error al registrar el miembro en la base de datos.", e);
         }
@@ -32,33 +37,55 @@ public class MiembroMySQLDAO implements MiembroDAO {
 
     @Override
     public List<Miembro> listarTodos() throws PersistenciaException {
-        List<Miembro> lista = new ArrayList<>();
-        String sql = "SELECT rut, nombre_completo, telefono, email FROM miembro ORDER BY nombre_completo ASC";
+        String sql = """
+                SELECT rut, nombre_completo, telefono, email
+                FROM miembro
+                ORDER BY nombre_completo
+                """;
 
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        List<Miembro> miembros = new ArrayList<>();
 
-            while (rs.next()) {
-                lista.add(mapearMiembro(rs));
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(sql);
+             ResultSet resultado = sentencia.executeQuery()) {
+
+            while (resultado.next()) {
+                Miembro miembro = new Miembro(
+                        resultado.getString("rut"),
+                        resultado.getString("nombre_completo"),
+                        resultado.getString("telefono"),
+                        resultado.getString("email")
+                );
+                miembros.add(miembro);
             }
         } catch (SQLException e) {
             throw new PersistenciaException("Error al listar los miembros desde la base de datos.", e);
         }
-        return lista;
+        return miembros;
     }
 
     @Override
     public Optional<Miembro> buscarPorRut(String rut) throws PersistenciaException {
-        String sql = "SELECT rut, nombre_completo, telefono, email FROM miembro WHERE rut = ?";
+        String sql = """
+                SELECT rut, nombre_completo, telefono, email
+                FROM miembro
+                WHERE rut = ?
+                """;
 
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            ps.setString(1, rut);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapearMiembro(rs));
+            sentencia.setString(1, rut);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                if (resultado.next()) {
+                    Miembro miembro = new Miembro(
+                            resultado.getString("rut"),
+                            resultado.getString("nombre_completo"),
+                            resultado.getString("telefono"),
+                            resultado.getString("email")
+                    );
+                    return Optional.of(miembro);
                 }
             }
         } catch (SQLException e) {
@@ -69,17 +96,21 @@ public class MiembroMySQLDAO implements MiembroDAO {
 
     @Override
     public void actualizar(Miembro miembro) throws PersistenciaException {
-        String sql = "UPDATE miembro SET nombre_completo = ?, telefono = ?, email = ? WHERE rut = ?";
+        String sql = """
+                UPDATE miembro
+                SET nombre_completo = ?, telefono = ?, email = ?
+                WHERE rut = ?
+                """;
 
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            ps.setString(1, miembro.getNombreCompleto());
-            ps.setString(2, miembro.getTelefono());
-            ps.setString(3, miembro.getEmail());
-            ps.setString(4, miembro.getRut());
+            sentencia.setString(1, miembro.getNombreCompleto());
+            sentencia.setString(2, miembro.getTelefono());
+            sentencia.setString(3, miembro.getEmail());
+            sentencia.setString(4, miembro.getRut());
 
-            ps.executeUpdate();
+            sentencia.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenciaException("Error al actualizar los datos del miembro.", e);
         }
@@ -89,22 +120,13 @@ public class MiembroMySQLDAO implements MiembroDAO {
     public void eliminar(String rut) throws PersistenciaException {
         String sql = "DELETE FROM miembro WHERE rut = ?";
 
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            ps.setString(1, rut);
-            ps.executeUpdate();
+            sentencia.setString(1, rut);
+            sentencia.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenciaException("Error al eliminar el miembro de la base de datos.", e);
         }
-    }
-
-    private Miembro mapearMiembro(ResultSet rs) throws SQLException {
-        return new Miembro(
-                rs.getString("rut"),
-                rs.getString("nombre_completo"),
-                rs.getString("telefono"),
-                rs.getString("email")
-        );
     }
 }
