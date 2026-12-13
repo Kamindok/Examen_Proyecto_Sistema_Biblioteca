@@ -1,8 +1,8 @@
 package com.duoc.biblio_db.model;
 
-public class MaterialBibliografico {
+public class Libro extends MaterialBibliografico {
     private String isbn;
-    private int numeroPagina;
+    private int numeroPaginas;
     private GeneroLiterario genero;
 
     public Libro() {
@@ -12,7 +12,7 @@ public class MaterialBibliografico {
     public Libro(String codigo, String titulo, String autor, int anioPublicacion, EstadoMaterial estado, Miembro miembroAsignado, String isbn, int numeroPagina, GeneroLiterario genero) {
         super(codigo, titulo, autor, anioPublicacion, estado, miembroAsignado);
         this.isbn = isbn;
-        this.numeroPagina = numeroPagina;
+        this.numeroPaginas = numeroPagina;
         this.genero = genero;
     }
 
@@ -33,5 +33,4 @@ public class MaterialBibliografico {
 
     public GeneroLiterario getGenero() { return genero; }
     public void setGenero(GeneroLiterario genero) { this.genero = genero; }
-}
 }
