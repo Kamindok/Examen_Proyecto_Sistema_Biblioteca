@@ -6,8 +6,6 @@ public class Miembro {
     private String telefono;
     private String email;
 
-    public Miembro() {}
-
     public Miembro(String rut, String nombreCompleto, String telefono, String email) {
         this.rut = rut;
         this.nombreCompleto = nombreCompleto;
@@ -15,19 +13,40 @@ public class Miembro {
         this.email = email;
     }
 
-    public String getRut() { return rut; }
-    public void setRut(String rut) { this.rut = rut; }
+    public String getRut() {
+        return rut;
+    }
 
-    public String getNombreCompleto() { return nombreCompleto; }
-    public void setNombreCompleto(String nombreCompleto) { this.nombreCompleto = nombreCompleto; }
+    public void setRut(String rut) {
+        this.rut = rut;
+    }
 
-    public String getTelefono() { return telefono; }
-    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public void setNombreCompleto(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
     @Override
     public String toString() {
         return rut + " - " + nombreCompleto;
     }
+}
