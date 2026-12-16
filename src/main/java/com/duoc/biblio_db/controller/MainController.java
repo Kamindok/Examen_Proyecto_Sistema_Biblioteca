@@ -106,7 +106,7 @@ public class MainController {
         cmbFiltroTipo.setItems(FXCollections.observableArrayList("Todos", "LIBRO", "REVISTA"));
         cmbFiltroTipo.setValue("Todos");
 
-        // Enlace de columnas (RF2)
+
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipoMaterial"));
         colTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
@@ -168,7 +168,7 @@ public class MainController {
             return;
         }
 
-        // RF5: Confirmación antes de eliminar
+        // RF5
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText(null);

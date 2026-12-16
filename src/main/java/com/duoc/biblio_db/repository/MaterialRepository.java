@@ -155,7 +155,7 @@ public class MaterialRepository {
             throw new ValidacionException("El código del material es obligatorio.");
         }
 
-        // C5: Formato LIB-0001 o REV-0001
+        // C5
         String codigo = material.getCodigo().trim().toUpperCase();
         if (!codigo.matches("^(LIB|REV)-\\d{4}$")) {
             throw new ValidacionException("El código debe tener formato LIB-0001 o REV-0001.");
@@ -168,7 +168,7 @@ public class MaterialRepository {
             throw new ValidacionException("El autor es obligatorio.");
         }
 
-        // C1 + C7: Rango de año 1900 a 2026
+        // C1 y C7
         if (material.getAnioPublicacion() < 1900 || material.getAnioPublicacion() > 2026) {
             throw new ValidacionException("El año de publicación debe estar entre 1900 y 2026.");
         }
