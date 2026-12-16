@@ -21,26 +21,45 @@ import java.io.IOException;
 
 public class MainController {
 
-    @FXML private TextField txtCodigo;
-    @FXML private ComboBox<String> cmbTipoMaterial;
-    @FXML private TextField txtTitulo;
-    @FXML private TextField txtAutor;
-    @FXML private TextField txtAnio;
-    @FXML private TextField txtIsbn;
-    @FXML private TextField txtPaginas;
-    @FXML private ComboBox<GeneroLiterario> cmbGenero;
-    @FXML private TextField txtEdicion;
-    @FXML private ComboBox<Periodicidad> cmbPeriodicidad;
-    @FXML private ComboBox<Miembro> cmbMiembroPrestamo;
+    @FXML
+    private TextField txtCodigo;
+    @FXML
+    private ComboBox<String> cmbTipoMaterial;
+    @FXML
+    private TextField txtTitulo;
+    @FXML
+    private TextField txtAutor;
+    @FXML
+    private TextField txtAnio;
+    @FXML
+    private TextField txtIsbn;
+    @FXML
+    private TextField txtPaginas;
+    @FXML
+    private ComboBox<GeneroLiterario> cmbGenero;
+    @FXML
+    private TextField txtEdicion;
+    @FXML
+    private ComboBox<Periodicidad> cmbPeriodicidad;
+    @FXML
+    private ComboBox<Miembro> cmbMiembroPrestamo;
 
-    @FXML private TableView<MaterialBibliografico> tablaMateriales;
-    @FXML private TableColumn<MaterialBibliografico, String> colCodigo;
-    @FXML private TableColumn<MaterialBibliografico, String> colTipo;
-    @FXML private TableColumn<MaterialBibliografico, String> colTitulo;
-    @FXML private TableColumn<MaterialBibliografico, String> colAutor;
-    @FXML private TableColumn<MaterialBibliografico, Integer> colAnio;
-    @FXML private TableColumn<MaterialBibliografico, EstadoMaterial> colEstado;
-    @FXML private TableColumn<MaterialBibliografico, String> colMiembro;
+    @FXML
+    private TableView<MaterialBibliografico> tablaMateriales;
+    @FXML
+    private TableColumn<MaterialBibliografico, String> colCodigo;
+    @FXML
+    private TableColumn<MaterialBibliografico, String> colTipo;
+    @FXML
+    private TableColumn<MaterialBibliografico, String> colTitulo;
+    @FXML
+    private TableColumn<MaterialBibliografico, String> colAutor;
+    @FXML
+    private TableColumn<MaterialBibliografico, Integer> colAnio;
+    @FXML
+    private TableColumn<MaterialBibliografico, EstadoMaterial> colEstado;
+    @FXML
+    private TableColumn<MaterialBibliografico, String> colMiembro;
 
     private final MaterialRepository materialRepository = new MaterialRepository();
     private final MiembroRepository miembroRepository = new MiembroRepository();

@@ -22,16 +22,25 @@ import java.io.IOException;
 
 public class MiembroController {
 
-    @FXML private TextField txtRut;
-    @FXML private TextField txtNombreCompleto;
-    @FXML private TextField txtTelefono;
-    @FXML private TextField txtEmail;
+    @FXML
+    private TextField txtRut;
+    @FXML
+    private TextField txtNombreCompleto;
+    @FXML
+    private TextField txtTelefono;
+    @FXML
+    private TextField txtEmail;
 
-    @FXML private TableView<Miembro> tablaMiembros;
-    @FXML private TableColumn<Miembro, String> colRut;
-    @FXML private TableColumn<Miembro, String> colNombre;
-    @FXML private TableColumn<Miembro, String> colTelefono;
-    @FXML private TableColumn<Miembro, String> colEmail;
+    @FXML
+    private TableView<Miembro> tablaMiembros;
+    @FXML
+    private TableColumn<Miembro, String> colRut;
+    @FXML
+    private TableColumn<Miembro, String> colNombre;
+    @FXML
+    private TableColumn<Miembro, String> colTelefono;
+    @FXML
+    private TableColumn<Miembro, String> colEmail;
 
     private final MiembroRepository miembroRepository = new MiembroRepository();
     private final ObservableList<Miembro> listaMiembros = FXCollections.observableArrayList();
@@ -136,7 +145,7 @@ public class MiembroController {
     @FXML
     public void volverAlCatalogo(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/duoc/biblio_db/main-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/duoc/biblio_db/MainView.fxml"));
             Scene scene = new Scene(loader.load(), 1050, 640);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setTitle("Biblio_DB - Gestión de Biblioteca");
