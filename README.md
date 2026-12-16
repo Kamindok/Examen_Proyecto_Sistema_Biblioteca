@@ -33,7 +33,7 @@ La solución centraliza el inventario bibliográfico y el registro de socios en 
 * **C4 — Entidad Relacionada (Colaboración 1:N):**
   * **`Miembro` (Socio de Biblioteca):** `rut` (String validado con formato `12345678-9`, clave primaria), `nombreCompleto` (String obligatorio), `telefono` (String de 9 dígitos) y `email` (String con formato válido). Un socio puede tener múltiples materiales bibliográficos asociados (1:N).
 * **C5 — Identificador Único (Validación de Formato):**
-  * Código de material con formato **`LIB-0001`** o **`REV-0001`** (expresión regular `^[A-Z]{3}-\d{4}$`). No se repite en la base de datos y queda bloqueado (no editable) una vez registrado. Ejemplos válidos: `LIB-0104`, `REV-0025`.
+  * Código de material con formato **`LIB-0001`** o **`REV-0001`**. No se repite en la base de datos y queda bloqueado (no editable) una vez registrado. Ejemplos válidos: `LIB-0104`, `REV-0025`.
 * **C6 — Estado (Lista Cerrada Ordenada):**
   * Enumeración **`EstadoMaterial`** con 4 estados en orden estricto: **`DISPONIBLE`** $\rightarrow$ **`PRESTADO`** $\rightarrow$ **`EN_RESTAURACION`** $\rightarrow$ **`RETIRADO`**. Todo material nuevo se registra obligatoriamente en `DISPONIBLE`.
 * **C7 — Validaciones y Manejo de Excepciones:**
