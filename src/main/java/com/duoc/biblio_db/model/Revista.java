@@ -1,14 +1,14 @@
 package com.duoc.biblio_db.model;
 
 public class Revista extends MaterialBibliografico {
-    private int numeroEdicion;
-    private Periodicidad periodicidad;
 
-    public Revista( ){
-        super();
+    private int numeroEdicion;
+    private String periodicidad;
+
+    public Revista() {
     }
 
-    public Revista(String codigo, String titulo, String autor, int anioPublicacion, EstadoMaterial estado, Miembro miembroAsignado, int numeroEdicion, Periodicidad periodicidad) {
+    public Revista(String codigo, String titulo, String autor, int anioPublicacion, String estado, Miembro miembroAsignado, int numeroEdicion, String periodicidad) {
         super(codigo, titulo, autor, anioPublicacion, estado, miembroAsignado);
         this.numeroEdicion = numeroEdicion;
         this.periodicidad = periodicidad;
@@ -19,16 +19,19 @@ public class Revista extends MaterialBibliografico {
         return "REVISTA";
     }
 
-    @Override
-    public String getDetalleEspecifico() {
-        return "Edición N° " + numeroEdicion + " (" + periodicidad + ")";
+    public int getNumeroEdicion() {
+        return numeroEdicion;
     }
 
-    public int getNumeroEdicion() { return numeroEdicion; }
-    public void setNumeroEdicion(int numeroEdicion) { this.numeroEdicion = numeroEdicion; }
+    public void setNumeroEdicion(int numeroEdicion) {
+        this.numeroEdicion = numeroEdicion;
+    }
 
-    public Periodicidad getPeriodicidad() { return periodicidad; }
-    public void setPeriodicidad(Periodicidad periodicidad) { this.periodicidad = periodicidad; }
+    public String getPeriodicidad() {
+        return periodicidad;
+    }
+
+    public void setPeriodicidad(String periodicidad) {
+        this.periodicidad = periodicidad;
+    }
 }
-    
-

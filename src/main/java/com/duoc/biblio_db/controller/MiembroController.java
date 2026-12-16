@@ -145,7 +145,7 @@ public class MiembroController {
     @FXML
     public void volverAlCatalogo(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/duoc/biblio_db/MainView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/duoc/biblio_db/view/MainView.fxml"));
             Scene scene = new Scene(loader.load(), 1050, 640);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setTitle("Biblio_DB - Gestión de Biblioteca");

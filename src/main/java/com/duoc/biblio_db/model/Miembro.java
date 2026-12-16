@@ -1,10 +1,14 @@
 package com.duoc.biblio_db.model;
 
 public class Miembro {
+
     private String rut;
     private String nombreCompleto;
     private String telefono;
     private String email;
+
+    public Miembro() {
+    }
 
     public Miembro(String rut, String nombreCompleto, String telefono, String email) {
         this.rut = rut;
@@ -47,6 +51,6 @@ public class Miembro {
 
     @Override
     public String toString() {
-        return rut + " - " + nombreCompleto;
+        return nombreCompleto + " (" + rut + ")";
     }
 }

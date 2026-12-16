@@ -20,7 +20,7 @@
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
-                        <Label text="Biblio_DB - Catálogo de Materiales y Préstamos">
+                        <Label text="Biblio_DB - Catálogo y Préstamos">
                             <font>
                                 <Font name="System Bold" size="20.0" />
                             </font>
@@ -51,9 +51,7 @@
                 <HBox spacing="10.0">
                     <children>
                         <Button mnemonicParsing="false" onAction="#guardarMaterial" text="Guardar Material" />
-                        <Button mnemonicParsing="false" onAction="#actualizarMaterial" text="Actualizar" />
                         <Button mnemonicParsing="false" onAction="#eliminarMaterial" text="Eliminar" />
-                        <Button mnemonicParsing="false" onAction="#avanzarEstado" text="Avanzar Estado" />
                         <Button mnemonicParsing="false" onAction="#limpiarFormulario" text="Limpiar" />
                     </children>
                 </HBox>
@@ -62,8 +60,8 @@
                     <children>
                         <Label text="Préstamo a Miembro:" />
                         <ComboBox fx:id="cmbMiembroPrestamo" prefWidth="280.0" promptText="Seleccione un miembro..." />
-                        <Button mnemonicParsing="false" onAction="#prestarMaterial" text="Prestar Seleccionado" />
-                        <Button mnemonicParsing="false" onAction="#devolverMaterial" text="Devolver Seleccionado" />
+                        <Button mnemonicParsing="false" onAction="#prestarMaterial" text="Prestar" />
+                        <Button mnemonicParsing="false" onAction="#devolverMaterial" text="Devolver" />
                     </children>
                 </HBox>
                 <TableView fx:id="tablaMateriales" onMouseClicked="#seleccionarDeTabla" prefHeight="370.0" prefWidth="1020.0">
