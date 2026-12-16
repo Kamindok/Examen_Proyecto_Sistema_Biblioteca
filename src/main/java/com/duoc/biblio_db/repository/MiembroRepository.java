@@ -15,8 +15,11 @@ public class MiembroRepository {
     public void registrarMiembro(Miembro miembro) throws ValidacionException, PersistenciaException {
         validarMiembro(miembro);
 
-        if (miembroDAO.buscarPorRut(miembro.getRut().trim()) != null) {
-            throw new ValidacionException("Ya existe un miembro registrado con ese RUT.");
+        String rutLimpio = miembro.getRut().trim().toUpperCase();
+        miembro.setRut(rutLimpio);
+
+        if (miembroDAO.buscarPorRut(rutLimpio) != null) {
+            throw new ValidacionException("Ya existe un miembro registrado con el RUT " + rutLimpio + ".");
         }
         miembroDAO.guardar(miembro);
     }
@@ -28,9 +31,12 @@ public class MiembroRepository {
     public void actualizarMiembro(Miembro miembro) throws ValidacionException, PersistenciaException {
         validarMiembro(miembro);
 
-        if (miembroDAO.buscarPorRut(miembro.getRut().trim()) == null) {
+        String rutLimpio = miembro.getRut().trim().toUpperCase();
+        if (miembroDAO.buscarPorRut(rutLimpio) == null) {
             throw new ValidacionException("No se encontró el miembro a actualizar.");
         }
+
+        miembro.setRut(rutLimpio);
         miembroDAO.actualizar(miembro);
     }
 
@@ -38,10 +44,11 @@ public class MiembroRepository {
         if (rut == null || rut.isBlank()) {
             throw new ValidacionException("Debe indicar el RUT del miembro.");
         }
-        if (miembroDAO.buscarPorRut(rut.trim()) == null) {
-            throw new ValidacionException("No existe un miembro con ese RUT.");
+        String rutLimpio = rut.trim().toUpperCase();
+        if (miembroDAO.buscarPorRut(rutLimpio) == null) {
+            throw new ValidacionException("No existe un miembro con el RUT " + rutLimpio + ".");
         }
-        miembroDAO.eliminar(rut.trim());
+        miembroDAO.eliminar(rutLimpio);
     }
 
     private void validarMiembro(Miembro miembro) throws ValidacionException {
@@ -51,14 +58,18 @@ public class MiembroRepository {
         if (miembro.getRut() == null || miembro.getRut().isBlank()) {
             throw new ValidacionException("El RUT es obligatorio.");
         }
+        // C4 + C7: Formato RUT 12345678-9
+        if (!miembro.getRut().trim().matches("^\\d{7,8}-[\\dkK]$")) {
+            throw new ValidacionException("El RUT debe tener formato 12345678-9.");
+        }
         if (miembro.getNombreCompleto() == null || miembro.getNombreCompleto().isBlank()) {
             throw new ValidacionException("El nombre completo es obligatorio.");
         }
-        if (miembro.getTelefono() == null || miembro.getTelefono().isBlank()) {
-            throw new ValidacionException("El teléfono es obligatorio.");
+        if (miembro.getTelefono() == null || !miembro.getTelefono().trim().matches("^\\d{9}$")) {
+            throw new ValidacionException("El teléfono debe tener exactamente 9 dígitos numéricos.");
         }
-        if (miembro.getEmail() == null || !miembro.getEmail().contains("@")) {
-            throw new ValidacionException("Debe ingresar un correo válido.");
+        if (miembro.getEmail() == null || !miembro.getEmail().contains("@") || !miembro.getEmail().contains(".")) {
+            throw new ValidacionException("Debe ingresar un correo electrónico válido.");
         }
     }
 }

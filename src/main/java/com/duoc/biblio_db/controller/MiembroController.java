@@ -5,13 +5,12 @@ import com.duoc.biblio_db.exception.ValidacionException;
 import com.duoc.biblio_db.model.Miembro;
 import com.duoc.biblio_db.repository.MiembroRepository;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -22,28 +21,18 @@ import java.io.IOException;
 
 public class MiembroController {
 
-    @FXML
-    private TextField txtRut;
-    @FXML
-    private TextField txtNombreCompleto;
-    @FXML
-    private TextField txtTelefono;
-    @FXML
-    private TextField txtEmail;
+    @FXML private TextField txtRut;
+    @FXML private TextField txtNombreCompleto;
+    @FXML private TextField txtTelefono;
+    @FXML private TextField txtEmail;
 
-    @FXML
-    private TableView<Miembro> tablaMiembros;
-    @FXML
-    private TableColumn<Miembro, String> colRut;
-    @FXML
-    private TableColumn<Miembro, String> colNombre;
-    @FXML
-    private TableColumn<Miembro, String> colTelefono;
-    @FXML
-    private TableColumn<Miembro, String> colEmail;
+    @FXML private TableView<Miembro> tablaMiembros;
+    @FXML private TableColumn<Miembro, String> colRut;
+    @FXML private TableColumn<Miembro, String> colNombre;
+    @FXML private TableColumn<Miembro, String> colTelefono;
+    @FXML private TableColumn<Miembro, String> colEmail;
 
-    private final MiembroRepository miembroRepository = new MiembroRepository();
-    private final ObservableList<Miembro> listaMiembros = FXCollections.observableArrayList();
+    private final MiembroRepository miembroRepo = new MiembroRepository();
 
     @FXML
     public void initialize() {
@@ -52,8 +41,7 @@ public class MiembroController {
         colTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
         colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
 
-        tablaMiembros.setItems(listaMiembros);
-        cargarMiembros();
+        cargarTabla();
     }
 
     @FXML
@@ -65,24 +53,17 @@ public class MiembroController {
                     txtTelefono.getText(),
                     txtEmail.getText()
             );
-            miembroRepository.registrarMiembro(nuevo);
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Miembro registrado correctamente.");
+            miembroRepo.registrarMiembro(nuevo);
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Registro exitoso", "Miembro registrado correctamente.");
             limpiarFormulario();
-            cargarMiembros();
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            cargarTabla();
+        } catch (ValidacionException | PersistenciaException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
         }
     }
 
     @FXML
     public void actualizarMiembro() {
-        Miembro seleccionado = tablaMiembros.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un miembro de la tabla primero.");
-            return;
-        }
         try {
             Miembro actualizado = new Miembro(
                     txtRut.getText(),
@@ -90,14 +71,12 @@ public class MiembroController {
                     txtTelefono.getText(),
                     txtEmail.getText()
             );
-            miembroRepository.actualizarMiembro(actualizado);
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Datos del miembro actualizados.");
+            miembroRepo.actualizarMiembro(actualizado);
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Actualización exitosa", "Datos del miembro actualizados.");
             limpiarFormulario();
-            cargarMiembros();
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            cargarTabla();
+        } catch (ValidacionException | PersistenciaException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
         }
     }
 
@@ -105,31 +84,38 @@ public class MiembroController {
     public void eliminarMiembro() {
         Miembro seleccionado = tablaMiembros.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un miembro de la tabla para eliminar.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Selecciona un miembro de la tabla para eliminar.");
             return;
         }
-        try {
-            miembroRepository.eliminarMiembro(seleccionado.getRut());
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Miembro eliminado.");
-            limpiarFormulario();
-            cargarMiembros();
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+
+        // RF5: Confirmación antes de eliminar
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText(null);
+        confirmacion.setContentText("¿Seguro que deseas eliminar al miembro " + seleccionado.getRut() + " (" + seleccionado.getNombreCompleto() + ")?");
+
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try {
+                miembroRepo.eliminarMiembro(seleccionado.getRut());
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminado", "Miembro eliminado correctamente.");
+                limpiarFormulario();
+                cargarTabla();
+            } catch (ValidacionException | PersistenciaException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
+            }
         }
     }
 
     @FXML
     public void seleccionarDeTabla() {
-        Miembro m = tablaMiembros.getSelectionModel().getSelectedItem();
-        if (m == null) return;
-
-        txtRut.setText(m.getRut());
-        txtRut.setDisable(true);
-        txtNombreCompleto.setText(m.getNombreCompleto());
-        txtTelefono.setText(m.getTelefono());
-        txtEmail.setText(m.getEmail());
+        Miembro seleccionado = tablaMiembros.getSelectionModel().getSelectedItem();
+        if (seleccionado != null) {
+            txtRut.setText(seleccionado.getRut());
+            txtRut.setDisable(true);
+            txtNombreCompleto.setText(seleccionado.getNombreCompleto());
+            txtTelefono.setText(seleccionado.getTelefono());
+            txtEmail.setText(seleccionado.getEmail());
+        }
     }
 
     @FXML
@@ -143,23 +129,22 @@ public class MiembroController {
     }
 
     @FXML
-    public void volverAlCatalogo(ActionEvent event) {
+    public void volverAlCatalogo() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/duoc/biblio_db/view/MainView.fxml"));
-            Scene scene = new Scene(loader.load(), 1050, 640);
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setTitle("Biblio_DB - Gestión de Biblioteca");
-            stage.setScene(scene);
+            Parent root = loader.load();
+            Stage stage = (Stage) tablaMiembros.getScene().getWindow();
+            stage.setScene(new Scene(root));
         } catch (IOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Navegación", "No se pudo volver al catálogo: " + e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de navegación", "No se pudo volver al catálogo: " + e.getMessage());
         }
     }
 
-    private void cargarMiembros() {
+    private void cargarTabla() {
         try {
-            listaMiembros.setAll(miembroRepository.listarMiembros());
+            tablaMiembros.setItems(FXCollections.observableArrayList(miembroRepo.listarMiembros()));
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Conexión", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", e.getMessage());
         }
     }
 

@@ -21,10 +21,21 @@ public class Libro extends MaterialBibliografico {
         return "LIBRO";
     }
 
-    public String getIsbn() {
-        return isbn;
+    @Override
+    public int calcularValorReferencia() {
+        int valor = 5000 + (numeroPaginas * 15);
+        if (GeneroLiterario.TECNICO.equals(genero)) {
+            valor = valor + 3000;
+        }
+        return valor;
     }
 
+    @Override
+    public String generarFichaResumen() {
+        return "Libro: " + getTitulo() + " (" + getCodigo() + ") - ISBN: " + isbn + " - Valor ref.: $" + calcularValorReferencia();
+    }
+
+    public String getIsbn() { return isbn; }
     public void setIsbn(String isbn) {
         this.isbn = isbn;
     }
@@ -32,15 +43,11 @@ public class Libro extends MaterialBibliografico {
     public int getNumeroPaginas() {
         return numeroPaginas;
     }
-
     public void setNumeroPaginas(int numeroPaginas) {
         this.numeroPaginas = numeroPaginas;
     }
 
-    public String getGenero() {
-        return genero;
-    }
-
+    public String getGenero() { return genero; }
     public void setGenero(String genero) {
         this.genero = genero;
     }

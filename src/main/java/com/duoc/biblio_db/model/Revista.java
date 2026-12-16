@@ -8,8 +8,8 @@ public class Revista extends MaterialBibliografico {
     public Revista() {
     }
 
-    public Revista(String codigo, String titulo, String autor, int anioPublicacion, String estado, Miembro miembroAsignado, int numeroEdicion, String periodicidad) {
-        super(codigo, titulo, autor, anioPublicacion, estado, miembroAsignado);
+    public Revista(String codigo, String titulo, String autor, int anioPublicacion, String estado, Miembro socioAsignado, int numeroEdicion, String periodicidad) {
+        super(codigo, titulo, autor, anioPublicacion, estado, socioAsignado);
         this.numeroEdicion = numeroEdicion;
         this.periodicidad = periodicidad;
     }
@@ -19,19 +19,25 @@ public class Revista extends MaterialBibliografico {
         return "REVISTA";
     }
 
-    public int getNumeroEdicion() {
-        return numeroEdicion;
+    @Override
+    public int calcularValorReferencia() {
+        int valor = 2500;
+        if (Periodicidad.TRIMESTRAL.equals(periodicidad)) {
+            valor = valor + 1000;
+        } else if (Periodicidad.MENSUAL.equals(periodicidad)) {
+            valor = valor + 500;
+        }
+        return valor;
     }
 
-    public void setNumeroEdicion(int numeroEdicion) {
-        this.numeroEdicion = numeroEdicion;
+    @Override
+    public String generarFichaResumen() {
+        return "Revista: " + getTitulo() + " (" + getCodigo() + ") - Ed. " + numeroEdicion + " (" + periodicidad + ") - Valor ref.: $" + calcularValorReferencia();
     }
 
-    public String getPeriodicidad() {
-        return periodicidad;
-    }
+    public int getNumeroEdicion() { return numeroEdicion; }
+    public void setNumeroEdicion(int numeroEdicion) { this.numeroEdicion = numeroEdicion; }
 
-    public void setPeriodicidad(String periodicidad) {
-        this.periodicidad = periodicidad;
-    }
+    public String getPeriodicidad() { return periodicidad; }
+    public void setPeriodicidad(String periodicidad) { this.periodicidad = periodicidad; }
 }

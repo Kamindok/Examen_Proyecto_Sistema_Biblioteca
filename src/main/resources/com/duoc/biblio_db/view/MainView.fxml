@@ -1,84 +1,114 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="640.0" prefWidth="1050.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.duoc.biblio_db.controller.MainController">
+<AnchorPane prefHeight="660.0" prefWidth="1080.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.duoc.biblio_db.controller.MainController">
     <children>
-        <VBox spacing="12.0" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
+        <VBox spacing="10.0" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
             <children>
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <!-- Encabezado y navegación -->
+                <HBox alignment="CENTER_LEFT" spacing="15.0">
                     <children>
-                        <Label text="Biblio_DB - Catálogo y Préstamos">
-                            <font>
-                                <Font name="System Bold" size="20.0" />
-                            </font>
-                        </Label>
+                        <Label text="Biblio_DB - Gestión de Catálogo Bibliográfico" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button mnemonicParsing="false" onAction="#irAGestionMiembros" text="Gestionar Miembros →" />
+                        <Button onAction="#irAGestionMiembros" text="Gestionar Miembros →" />
                     </children>
                 </HBox>
-                <Separator prefWidth="200.0" />
+
+                <Separator />
+
+                <!-- Formulario de Registro / Edición (RF1, RF4, RF6) -->
+                <GridPane hgap="10.0" vgap="8.0">
+                    <columnConstraints>
+                        <ColumnConstraints prefWidth="95.0" />
+                        <ColumnConstraints prefWidth="160.0" />
+                        <ColumnConstraints prefWidth="95.0" />
+                        <ColumnConstraints prefWidth="190.0" />
+                        <ColumnConstraints prefWidth="95.0" />
+                        <ColumnConstraints prefWidth="190.0" />
+                    </columnConstraints>
+                    <children>
+                        <Label text="Tipo:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <ComboBox fx:id="cmbTipo" onAction="#alCambiarTipo" prefWidth="160.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                        <Label text="Código:" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                        <TextField fx:id="txtCodigo" promptText="LIB-0001 o REV-0001" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+
+                        <Label text="Año Pub.:" GridPane.columnIndex="4" GridPane.rowIndex="0" />
+                        <TextField fx:id="txtAnio" promptText="1900 - 2026" GridPane.columnIndex="5" GridPane.rowIndex="0" />
+
+                        <Label text="Título:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtTitulo" promptText="Título del material" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                        <Label text="Autor:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtAutor" promptText="Autor o editorial" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+
+                        <Label text="ISBN (Libro):" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtIsbn" promptText="13 dígitos" GridPane.columnIndex="5" GridPane.rowIndex="1" />
+
+                        <Label text="Páginas:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <TextField fx:id="txtPaginas" promptText="10 - 3000" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                        <Label text="Género:" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="cmbGenero" prefWidth="190.0" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+
+                        <Label text="N° Edición:" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                        <TextField fx:id="txtEdicion" promptText="1 - 999 (Revista)" GridPane.columnIndex="5" GridPane.rowIndex="2" />
+
+                        <Label text="Periodicidad:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                        <ComboBox fx:id="cmbPeriodicidad" prefWidth="160.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    </children>
+                </GridPane>
+
+                <!-- Botones CRUD Material (RF1, RF4, RF5) -->
                 <HBox spacing="10.0">
                     <children>
-                        <TextField fx:id="txtCodigo" prefWidth="115.0" promptText="Código (LIB-001)" />
-                        <ComboBox fx:id="cmbTipoMaterial" onAction="#alCambiarTipo" prefWidth="125.0" promptText="Tipo" />
-                        <TextField fx:id="txtTitulo" prefWidth="220.0" promptText="Título" />
-                        <TextField fx:id="txtAutor" prefWidth="190.0" promptText="Autor" />
-                        <TextField fx:id="txtAnio" prefWidth="90.0" promptText="Año" />
+                        <Button onAction="#registrarMaterial" text="Registrar Material" />
+                        <Button onAction="#actualizarMaterial" text="Guardar Cambios" />
+                        <Button onAction="#eliminarMaterial" text="Eliminar Seleccionado" />
+                        <Button onAction="#limpiarFormulario" text="Limpiar" />
                     </children>
                 </HBox>
-                <HBox spacing="10.0">
-                    <children>
-                        <TextField fx:id="txtIsbn" prefWidth="150.0" promptText="ISBN (Libro)" />
-                        <TextField fx:id="txtPaginas" prefWidth="110.0" promptText="Páginas (Libro)" />
-                        <ComboBox fx:id="cmbGenero" prefWidth="160.0" promptText="Género (Libro)" />
-                        <TextField fx:id="txtEdicion" prefWidth="130.0" promptText="N° Edición (Revista)" />
-                        <ComboBox fx:id="cmbPeriodicidad" prefWidth="170.0" promptText="Periodicidad (Revista)" />
-                    </children>
-                </HBox>
-                <HBox spacing="10.0">
-                    <children>
-                        <Button mnemonicParsing="false" onAction="#guardarMaterial" text="Guardar Material" />
-                        <Button mnemonicParsing="false" onAction="#eliminarMaterial" text="Eliminar" />
-                        <Button mnemonicParsing="false" onAction="#limpiarFormulario" text="Limpiar" />
-                    </children>
-                </HBox>
-                <Separator prefWidth="200.0" />
+
+                <Separator />
+
+                <!-- Barra de Filtro Combinado (I3) + Búsqueda en Tiempo Real (RF3) -->
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
-                        <Label text="Préstamo a Miembro:" />
-                        <ComboBox fx:id="cmbMiembroPrestamo" prefWidth="280.0" promptText="Seleccione un miembro..." />
-                        <Button mnemonicParsing="false" onAction="#prestarMaterial" text="Prestar" />
-                        <Button mnemonicParsing="false" onAction="#devolverMaterial" text="Devolver" />
+                        <Label text="Filtrar por Tipo:" />
+                        <ComboBox fx:id="cmbFiltroTipo" onAction="#filtrarTabla" prefWidth="130.0" />
+                        <Label text="Buscar (Código o Socio):" />
+                        <TextField fx:id="txtBuscar" onKeyReleased="#filtrarTabla" prefWidth="280.0" promptText="Código, RUT o nombre del miembro..." />
                     </children>
                 </HBox>
-                <TableView fx:id="tablaMateriales" onMouseClicked="#seleccionarDeTabla" prefHeight="370.0" prefWidth="1020.0">
+
+                <!-- Tabla Principal (RF2) -->
+                <TableView fx:id="tablaMateriales" onMouseClicked="#seleccionarDeTabla" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colCodigo" prefWidth="90.0" text="Código" />
-                        <TableColumn fx:id="colTipo" prefWidth="90.0" text="Tipo" />
-                        <TableColumn fx:id="colTitulo" prefWidth="220.0" text="Título" />
-                        <TableColumn fx:id="colAutor" prefWidth="170.0" text="Autor" />
-                        <TableColumn fx:id="colAnio" prefWidth="70.0" text="Año" />
-                        <TableColumn fx:id="colEstado" prefWidth="140.0" text="Estado" />
-                        <TableColumn fx:id="colMiembro" prefWidth="235.0" text="Miembro Asignado" />
+                        <TableColumn fx:id="colCodigo" prefWidth="95.0" text="Código" />
+                        <TableColumn fx:id="colTipo" prefWidth="85.0" text="Tipo" />
+                        <TableColumn fx:id="colTitulo" prefWidth="200.0" text="Título" />
+                        <TableColumn fx:id="colAutor" prefWidth="150.0" text="Autor" />
+                        <TableColumn fx:id="colEstado" prefWidth="130.0" text="Estado" />
+                        <TableColumn fx:id="colValor" prefWidth="110.0" text="Valor Ref. ($)" />
+                        <TableColumn fx:id="colMiembro" prefWidth="240.0" text="Miembro Asignado" />
                     </columns>
                 </TableView>
+
+                <!-- Barra de Préstamos, Devoluciones y Avance Secuencial (R1) -->
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Label text="Miembro:" />
+                        <ComboBox fx:id="cmbMiembro" prefWidth="250.0" promptText="Seleccione un miembro..." />
+                        <Button onAction="#prestarMaterial" text="Prestar" />
+                        <Button onAction="#devolverMaterial" text="Devolver" />
+                        <Separator orientation="VERTICAL" />
+                        <Button onAction="#avanzarEstado" text="Avanzar Estado (R1)" />
+                        <Button onAction="#verFichaResumen" text="Ver Ficha (C3)" />
+                    </children>
+                </HBox>
             </children>
-            <padding>
-                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-            </padding>
         </VBox>
     </children>
 </AnchorPane>
