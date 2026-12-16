@@ -52,7 +52,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>cl.duoc.bibliodb/cl.duoc.bibliodb.MainApp</mainClass>
+                    <mainClass>com.duoc.biblio_db/com.duoc.biblio_db.MainApp</mainClass>
                     <options>
                         <option>--enable-native-access=javafx.graphics</option>
                     </options>
