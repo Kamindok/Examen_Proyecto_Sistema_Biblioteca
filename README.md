@@ -21,7 +21,7 @@ La solución centraliza el inventario bibliográfico y el registro de socios en 
   * **Regla de Negocio (R1 — Avance de estado secuencial):** El estado de un material solo puede avanzar al siguiente nivel en el orden establecido (`DISPONIBLE` $\rightarrow$ `PRESTADO` $\rightarrow$ `EN_RESTAURACION` $\rightarrow$ `RETIRADO`). Un material en estado `RETIRADO` no puede editarse ni eliminarse.
   * **Requisito de Interfaz (I3 — Filtro por tipo combinado):** Selector en la vista principal (`Todos`, `Libro`, `Revista`) que opera en conjunto con el campo de búsqueda en tiempo real (RF3) por código de material o RUT/nombre del socio.
 * **C1 — Elemento Principal y Tipos (Herencia y Clase Abstracta):**
-  * **Clase Abstracta `MaterialBibliografico`:** Define los atributos comunes `codigo` (String único, no editable), `titulo` (String obligatorio), `autor` (String obligatorio), `anioPublicacion` (int entre 1900 y 2026), `estado` (`EstadoMaterial`) y `socioAsignado` (`Miembro`).
+  * **Clase Abstracta `Libro`:** Define los atributos comunes `codigo` (String único, no editable), `titulo` (String obligatorio), `autor` (String obligatorio), `anioPublicacion` (int entre 1900 y 2026), `estado` (`EstadoMaterial`) y `socioAsignado` (`Miembro`).
   * **Subclase `Libro` (3 atributos propios):** `isbn` (String de 13 dígitos), `numeroPaginas` (int entre 10 y 3.000) y `genero` lista cerrada (`NOVELA`, `TECNICO`, `HISTORIA`, `CIENCIA`, `POESIA`).
   * **Subclase `Revista` (2 atributos propios):** `numeroEdicion` (int entre 1 y 999) y `periodicidad` lista cerrada (`SEMANAL`, `MENSUAL`, `TRIMESTRAL`).
 * **C2 — Valor Calculado por Tipo (Polimorfismo):**
@@ -29,7 +29,7 @@ La solución centraliza el inventario bibliográfico y el registro de socios en 
     * **`Libro`:** Base de `$5.000` + `$15` por cada página (más un recargo de `$3.000` si es género `TECNICO`).
     * **`Revista`:** Base de `$2.500` + `$1.000` si es `TRIMESTRAL` o `$500` si es `MENSUAL`.
 * **C3 — Comportamiento Común (Interfaz):**
-  * Interfaz **`Catalogable`**, implementada por `MaterialBibliografico` y especializada en sus subclases para estandarizar `String generarFichaResumen()` y `boolean puedeAvanzarEstado()`.
+  * Interfaz **`Catalogable`**, implementada por `Libro` y especializada en sus subclases para estandarizar `String generarFichaResumen()` y `boolean puedeAvanzarEstado()`.
 * **C4 — Entidad Relacionada (Colaboración 1:N):**
   * **`Miembro` (Socio de Biblioteca):** `rut` (String validado con formato `12345678-9`, clave primaria), `nombreCompleto` (String obligatorio), `telefono` (String de 9 dígitos) y `email` (String con formato válido). Un socio puede tener múltiples materiales bibliográficos asociados (1:N).
 * **C5 — Identificador Único (Validación de Formato):**
