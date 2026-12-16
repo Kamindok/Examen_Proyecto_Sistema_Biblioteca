@@ -7,7 +7,6 @@ import com.duoc.biblio_db.exception.ValidacionException;
 import com.duoc.biblio_db.model.Miembro;
 
 import java.util.List;
-import java.util.Optional;
 
 public class MiembroRepository {
 
@@ -16,61 +15,50 @@ public class MiembroRepository {
     public void registrarMiembro(Miembro miembro) throws ValidacionException, PersistenciaException {
         validarMiembro(miembro);
 
-        if (miembroDAO.buscarPorRut(miembro.getRut().trim()).isPresent()) {
-            throw new ValidacionException("Ya existe un miembro registrado con el RUT " + miembro.getRut() + ".");
+        if (miembroDAO.buscarPorRut(miembro.getRut().trim()) != null) {
+            throw new ValidacionException("Ya existe un miembro registrado con ese RUT.");
         }
-
-        miembroDAO.agregar(miembro);
+        miembroDAO.guardar(miembro);
     }
 
     public List<Miembro> listarMiembros() throws PersistenciaException {
         return miembroDAO.listarTodos();
     }
 
-    public Optional<Miembro> buscarPorRut(String rut) throws ValidacionException, PersistenciaException {
-        if (rut == null || rut.isBlank()) {
-            throw new ValidacionException("Debe ingresar un RUT para realizar la búsqueda.");
-        }
-        return miembroDAO.buscarPorRut(rut.trim());
-    }
-
     public void actualizarMiembro(Miembro miembro) throws ValidacionException, PersistenciaException {
         validarMiembro(miembro);
 
-        if (miembroDAO.buscarPorRut(miembro.getRut().trim()).isEmpty()) {
-            throw new ValidacionException("No se encontró un miembro con el RUT " + miembro.getRut() + " para actualizar.");
+        if (miembroDAO.buscarPorRut(miembro.getRut().trim()) == null) {
+            throw new ValidacionException("No se encontró el miembro a actualizar.");
         }
-
         miembroDAO.actualizar(miembro);
     }
 
     public void eliminarMiembro(String rut) throws ValidacionException, PersistenciaException {
         if (rut == null || rut.isBlank()) {
-            throw new ValidacionException("Debe seleccionar un miembro válido para eliminar.");
+            throw new ValidacionException("Debe indicar el RUT del miembro.");
         }
-
-        if (miembroDAO.buscarPorRut(rut.trim()).isEmpty()) {
-            throw new ValidacionException("El miembro con RUT " + rut + " no existe en la base de datos.");
+        if (miembroDAO.buscarPorRut(rut.trim()) == null) {
+            throw new ValidacionException("No existe un miembro con ese RUT.");
         }
-
         miembroDAO.eliminar(rut.trim());
     }
 
     private void validarMiembro(Miembro miembro) throws ValidacionException {
         if (miembro == null) {
-            throw new ValidacionException("Los datos del miembro no pueden estar nulos.");
+            throw new ValidacionException("Los datos del miembro son obligatorios.");
         }
         if (miembro.getRut() == null || miembro.getRut().isBlank()) {
-            throw new ValidacionException("El RUT del miembro es obligatorio.");
+            throw new ValidacionException("El RUT es obligatorio.");
         }
         if (miembro.getNombreCompleto() == null || miembro.getNombreCompleto().isBlank()) {
-            throw new ValidacionException("El nombre completo del miembro es obligatorio.");
+            throw new ValidacionException("El nombre completo es obligatorio.");
         }
         if (miembro.getTelefono() == null || miembro.getTelefono().isBlank()) {
-            throw new ValidacionException("El teléfono del miembro es obligatorio.");
+            throw new ValidacionException("El teléfono es obligatorio.");
         }
-        if (miembro.getEmail() == null || miembro.getEmail().isBlank() || !miembro.getEmail().contains("@")) {
-            throw new ValidacionException("Debe ingresar un correo electrónico válido.");
+        if (miembro.getEmail() == null || !miembro.getEmail().contains("@")) {
+            throw new ValidacionException("Debe ingresar un correo válido.");
         }
     }
 }

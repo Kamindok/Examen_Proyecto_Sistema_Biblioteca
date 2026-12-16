@@ -1,18 +1,18 @@
 package com.duoc.biblio_db.model;
 
 public class Libro extends MaterialBibliografico {
+
     private String isbn;
     private int numeroPaginas;
-    private GeneroLiterario genero;
+    private String genero;
 
     public Libro() {
-        super();
     }
 
-    public Libro(String codigo, String titulo, String autor, int anioPublicacion, EstadoMaterial estado, Miembro miembroAsignado, String isbn, int numeroPagina, GeneroLiterario genero) {
+    public Libro(String codigo, String titulo, String autor, int anioPublicacion, String estado, Miembro miembroAsignado, String isbn, int numeroPaginas, String genero) {
         super(codigo, titulo, autor, anioPublicacion, estado, miembroAsignado);
         this.isbn = isbn;
-        this.numeroPaginas = numeroPagina;
+        this.numeroPaginas = numeroPaginas;
         this.genero = genero;
     }
 
@@ -20,17 +20,28 @@ public class Libro extends MaterialBibliografico {
     public String getTipoMaterial() {
         return "LIBRO";
     }
-@Override
-    public String getDetalleEspecifico() {
-        return "ISBN: " + isbn + " | " + numeroPaginas + " págs. (" + genero + ")";
+
+    public String getIsbn() {
+        return isbn;
     }
 
-    public String getIsbn() { return isbn; }
-    public void setIsbn(String isbn) { this.isbn = isbn; }
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
 
-    public int getNumeroPaginas() { return numeroPaginas; }
-    public void setNumeroPaginas(int numeroPaginas) { this.numeroPaginas = numeroPaginas; }
+    public int getNumeroPaginas() {
+        return numeroPaginas;
+    }
 
-    public GeneroLiterario getGenero() { return genero; }
-    public void setGenero(GeneroLiterario genero) { this.genero = genero; }
+    public void setNumeroPaginas(int numeroPaginas) {
+        this.numeroPaginas = numeroPaginas;
+    }
+
+    public String getGenero() {
+        return genero;
+    }
+
+    public void setGenero(String genero) {
+        this.genero = genero;
+    }
 }

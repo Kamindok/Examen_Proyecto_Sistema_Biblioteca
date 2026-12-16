@@ -5,7 +5,6 @@ import com.duoc.biblio_db.exception.ValidacionException;
 import com.duoc.biblio_db.model.*;
 import com.duoc.biblio_db.repository.MaterialRepository;
 import com.duoc.biblio_db.repository.MiembroRepository;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -36,11 +35,11 @@ public class MainController {
     @FXML
     private TextField txtPaginas;
     @FXML
-    private ComboBox<GeneroLiterario> cmbGenero;
+    private ComboBox<String> cmbGenero;
     @FXML
     private TextField txtEdicion;
     @FXML
-    private ComboBox<Periodicidad> cmbPeriodicidad;
+    private ComboBox<String> cmbPeriodicidad;
     @FXML
     private ComboBox<Miembro> cmbMiembroPrestamo;
 
@@ -57,7 +56,7 @@ public class MainController {
     @FXML
     private TableColumn<MaterialBibliografico, Integer> colAnio;
     @FXML
-    private TableColumn<MaterialBibliografico, EstadoMaterial> colEstado;
+    private TableColumn<MaterialBibliografico, String> colEstado;
     @FXML
     private TableColumn<MaterialBibliografico, String> colMiembro;
 
@@ -69,8 +68,21 @@ public class MainController {
     public void initialize() {
         cmbTipoMaterial.setItems(FXCollections.observableArrayList("LIBRO", "REVISTA"));
         cmbTipoMaterial.setValue("LIBRO");
-        cmbGenero.setItems(FXCollections.observableArrayList(GeneroLiterario.values()));
-        cmbPeriodicidad.setItems(FXCollections.observableArrayList(Periodicidad.values()));
+
+        cmbGenero.setItems(FXCollections.observableArrayList(
+                GeneroLiterario.NOVELA,
+                GeneroLiterario.CIENCIA_FICCION,
+                GeneroLiterario.HISTORIA,
+                GeneroLiterario.TECNICO,
+                GeneroLiterario.INFANTIL
+        ));
+
+        cmbPeriodicidad.setItems(FXCollections.observableArrayList(
+                Periodicidad.SEMANAL,
+                Periodicidad.MENSUAL,
+                Periodicidad.TRIMESTRAL,
+                Periodicidad.ANUAL
+        ));
 
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipoMaterial"));
@@ -78,10 +90,7 @@ public class MainController {
         colAutor.setCellValueFactory(new PropertyValueFactory<>("autor"));
         colAnio.setCellValueFactory(new PropertyValueFactory<>("anioPublicacion"));
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-        colMiembro.setCellValueFactory(celda -> {
-            Miembro m = celda.getValue().getMiembroAsignado();
-            return new SimpleStringProperty(m != null ? m.getNombreCompleto() + " (" + m.getRut() + ")" : "Disponible");
-        });
+        colMiembro.setCellValueFactory(new PropertyValueFactory<>("nombreMiembroAsignado"));
 
         tablaMateriales.setItems(listaMateriales);
         alCambiarTipo();
@@ -102,42 +111,33 @@ public class MainController {
     @FXML
     public void guardarMaterial() {
         try {
-            MaterialBibliografico material = construirMaterialDesdeFormulario(EstadoMaterial.DISPONIBLE, null);
-            materialRepository.registrarMaterial(material);
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Material guardado correctamente.");
-            limpiarFormulario();
-            cargarDatos();
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
-        } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Dato inválido", "Año, páginas y edición deben ser números enteros.");
-        }
-    }
+            String codigo = txtCodigo.getText();
+            String titulo = txtTitulo.getText();
+            String autor = txtAutor.getText();
+            int anio = Integer.parseInt(txtAnio.getText().trim());
 
-    @FXML
-    public void actualizarMaterial() {
-        MaterialBibliografico seleccionado = tablaMateriales.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material de la tabla primero.");
-            return;
-        }
-        try {
-            MaterialBibliografico actualizado = construirMaterialDesdeFormulario(
-                    seleccionado.getEstado(),
-                    seleccionado.getMiembroAsignado()
-            );
-            materialRepository.actualizarMaterial(actualizado);
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Material actualizado correctamente.");
+            MaterialBibliografico material;
+            if ("LIBRO".equals(cmbTipoMaterial.getValue())) {
+                String isbn = txtIsbn.getText();
+                int paginas = Integer.parseInt(txtPaginas.getText().trim());
+                String genero = cmbGenero.getValue();
+                material = new Libro(codigo, titulo, autor, anio, EstadoMaterial.DISPONIBLE, null, isbn, paginas, genero);
+            } else {
+                int edicion = Integer.parseInt(txtEdicion.getText().trim());
+                String periodicidad = cmbPeriodicidad.getValue();
+                material = new Revista(codigo, titulo, autor, anio, EstadoMaterial.DISPONIBLE, null, edicion, periodicidad);
+            }
+
+            materialRepository.registrarMaterial(material);
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Material guardado.");
             limpiarFormulario();
             cargarDatos();
         } catch (ValidacionException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error BD", e.getMessage());
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Dato inválido", "Año, páginas y edición deben ser números enteros.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Dato inválido", "Año, páginas y edición deben ser números.");
         }
     }
 
@@ -145,7 +145,7 @@ public class MainController {
     public void eliminarMaterial() {
         MaterialBibliografico seleccionado = tablaMateriales.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material de la tabla para eliminar.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material de la tabla.");
             return;
         }
         try {
@@ -156,24 +156,7 @@ public class MainController {
         } catch (ValidacionException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
-        }
-    }
-
-    @FXML
-    public void avanzarEstado() {
-        MaterialBibliografico seleccionado = tablaMateriales.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material de la tabla.");
-            return;
-        }
-        try {
-            materialRepository.avanzarEstadoMaterial(seleccionado.getCodigo());
-            cargarDatos();
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error BD", e.getMessage());
         }
     }
 
@@ -182,17 +165,17 @@ public class MainController {
         MaterialBibliografico seleccionado = tablaMateriales.getSelectionModel().getSelectedItem();
         Miembro miembro = cmbMiembroPrestamo.getValue();
         if (seleccionado == null || miembro == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material en la tabla y un miembro en la lista.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material y un miembro.");
             return;
         }
         try {
             materialRepository.prestarMaterial(seleccionado.getCodigo(), miembro.getRut());
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Préstamo registrado", "Material prestado a " + miembro.getNombreCompleto());
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Préstamo", "Préstamo registrado.");
             cargarDatos();
         } catch (ValidacionException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error BD", e.getMessage());
         }
     }
 
@@ -200,17 +183,17 @@ public class MainController {
     public void devolverMaterial() {
         MaterialBibliografico seleccionado = tablaMateriales.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione el material prestado que desea devolver.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un material de la tabla.");
             return;
         }
         try {
             materialRepository.devolverMaterial(seleccionado.getCodigo());
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Devolución registrada", "El material volvió a estar disponible.");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Devolución", "Material devuelto.");
             cargarDatos();
         } catch (ValidacionException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error BD", e.getMessage());
         }
     }
 
@@ -220,7 +203,6 @@ public class MainController {
         if (m == null) return;
 
         txtCodigo.setText(m.getCodigo());
-        txtCodigo.setDisable(true);
         cmbTipoMaterial.setValue(m.getTipoMaterial());
         alCambiarTipo();
         txtTitulo.setText(m.getTitulo());
@@ -242,7 +224,6 @@ public class MainController {
     @FXML
     public void limpiarFormulario() {
         txtCodigo.clear();
-        txtCodigo.setDisable(false);
         txtTitulo.clear();
         txtAutor.clear();
         txtAnio.clear();
@@ -263,7 +244,7 @@ public class MainController {
             stage.setTitle("Biblio_DB - Gestión de Miembros");
             stage.setScene(scene);
         } catch (IOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Navegación", "No se pudo abrir la vista de miembros: " + e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo abrir la vista de miembros.");
         }
     }
 
@@ -272,25 +253,7 @@ public class MainController {
             listaMateriales.setAll(materialRepository.listarMateriales());
             cmbMiembroPrestamo.setItems(FXCollections.observableArrayList(miembroRepository.listarMiembros()));
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Conexión", e.getMessage());
-        }
-    }
-
-    private MaterialBibliografico construirMaterialDesdeFormulario(EstadoMaterial estado, Miembro miembro) throws ValidacionException {
-        String codigo = txtCodigo.getText();
-        String titulo = txtTitulo.getText();
-        String autor = txtAutor.getText();
-        int anio = Integer.parseInt(txtAnio.getText().trim());
-
-        if ("LIBRO".equals(cmbTipoMaterial.getValue())) {
-            String isbn = txtIsbn.getText();
-            int paginas = Integer.parseInt(txtPaginas.getText().trim());
-            GeneroLiterario genero = cmbGenero.getValue();
-            return new Libro(codigo, titulo, autor, anio, estado, miembro, isbn, paginas, genero);
-        } else {
-            int edicion = Integer.parseInt(txtEdicion.getText().trim());
-            Periodicidad periodicidad = cmbPeriodicidad.getValue();
-            return new Revista(codigo, titulo, autor, anio, estado, miembro, edicion, periodicidad);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error BD", e.getMessage());
         }
     }
 
